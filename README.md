@@ -97,7 +97,8 @@ pb64-lean dependency (`rules_lean`, `grpc-lean`, `http2-lean`,
 `protovalidate-lean`, `tls13-lean`, `pg-lean`, `lean-pgx`, `lentil`) to an
 immutable commit of its private `pb64-lean/<name>-priv` repository, so Bazel
 needs git credentials that can read that organization. The archived public
-repositories are no longer used. `lean-pgx` main still targets Lean 4.31;
+repositories are no longer used: the Lean toolchain under `nix/` pins nixpkgs,
+Lean, and leantar by hash and reads no pb64-lean repository. `lean-pgx` main still targets Lean 4.31;
 `third_party/lean_pgx_lean_4_35.patch` adjusts the one proof that Lean 4.35
 rejects.
 
@@ -133,7 +134,7 @@ The same switch applies to `acme-grpc-tls.sh` after explicitly building
 `//Integration:grpc_tls_test`.
 
 `acme_server` composes its process with
-[lentil](https://github.com/pb64-lean/lentil): `@[lentil_config "ACME_"]`
+[lentil](https://github.com/pb64-lean/lentil-priv): `@[lentil_config "ACME_"]`
 derives one `AcmeConfig` from the `ACME_` environment prefix, `@[lentil]`
 recipes autowire the postgres connection, repository, bearer-token table,
 request authenticator, proof-carrying WidgetService, gRPC registry, and

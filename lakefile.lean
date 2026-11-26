@@ -26,16 +26,16 @@ package «lean-acme-widgets» where
 
 require «pg-lean» from git
   "https://github.com/pb64-lean/pg-lean-priv.git" @
-    "3432e18409cbd7935401ad99dacb840f94b4e3bc"
+    "c9a93b139325753638e23773c9c767998d07a472"
 require «lean-pgx» from git
   "https://github.com/pb64-lean/lean-pgx-priv.git" @
     "edb26ac00268f4a9485076485f939ee75481a168"
 require «rules-lean-grpc» from git
   "https://github.com/pb64-lean/grpc-lean-priv.git" @
-    "a5f56d6ad94a6736abd2f0ca3db73ab0f4132482"
+    "a463ba3ade9e0c4529fee19e59219176424243c9"
 require «protovalidate-lean» from git
   "https://github.com/pb64-lean/protovalidate-lean-priv.git" @
-    "1cb7b79bf7bb6e108ebe9d0708a41c42bd76ecbd"
+    "7301340794ec09636b14285d906f3a199e783176"
 require «lentil» from git
   "https://github.com/pb64-lean/lentil-priv.git" @
     "5b3fe632ba17fde042890149dc1e674fb5f5731c"
