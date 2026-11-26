@@ -2,9 +2,20 @@
 #
 # Sources live under lean/ (see lean/BUILD.bazel); protos, generated
 # libraries, and service binaries get their own packages as the system grows.
+load("@rules_lean//lean:defs.bzl", "lean_lsp_server")
+
 package(default_visibility = ["//visibility:public"])
 
 exports_files([
     "docker-compose.yml",
     "requirements-load.txt",
 ])
+
+lean_lsp_server(
+    name = "lean_lsp",
+    deps = [
+        "//lean:acme",
+        "//lean/Acme:acme_server",
+        "//lean/Acme:model",
+    ],
+)

@@ -240,9 +240,13 @@ does not run DDL: deployment must apply `db/migrations/0001_schema.sql` before
 ## Toolchain
 
 Bazel builds with the shared Nix Lean 4.31.0 pinned at upstream commit
-`68218e876d2a38b1985b8590fff244a83c321783`. Lake and Lean-aware editors use
-the same release; `lakefile.lean` remains an editor/LSP project model rather
-than the authoritative build. Install it with
+`68218e876d2a38b1985b8590fff244a83c321783`. The root `//:lean_lsp` target
+serves that toolchain and the application's compiled dependency closure,
+including generated protobuf, validation, and database modules. lean4ij
+discovers this target and launches `bazel run //:lean_lsp`.
+
+For editors using Lake, `lakefile.lean` provides a separate editor project
+model with the same Lean release. Install that release with
 `elan toolchain install leanprover/lean4:v4.31.0`.
 
 While testing unpublished gRPC/HTTP2 changes, explicitly select the sibling
@@ -250,8 +254,8 @@ HTTP2 checkout without changing release dependency metadata:
 `bazel test //... --override_module=http2-lean=../http2-lean`, or
 `lake --packages=Integration/lake-workspace.json build Acme` for the editor graph.
 
-For Lean4IJ, refresh the Bazel-generated Lean sources before starting or
-restarting the language server:
+For Lake-based editors, refresh the Bazel-generated Lean sources before
+starting or restarting the language server:
 
 ```sh
 set -o pipefail
