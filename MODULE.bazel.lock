@@ -1327,7 +1327,7 @@
     "@@rules_lean+//lean:extensions.bzl%lean": {
       "general": {
         "bzlTransitiveDigest": "yUE386sf/IF42kbW5L/PrxxyfmPnZ7dLeSJAzaE1+kw=",
-        "usagesDigest": "9egvjs7zzYf142EkKSr4PByACATNurYRT+GUdUK2//4=",
+        "usagesDigest": "faf1ZBVsUjh7ZP9UdYVt3WgrDTaHzooNjJk+FpPjCLc=",
         "recordedFileInputs": {},
         "recordedDirentsInputs": {},
         "envVariables": {},
@@ -1335,21 +1335,17 @@
           "lean4_toolchain": {
             "repoRuleId": "@@rules_lean+//lean:repositories.bzl%lean_nix_toolchain_repository",
             "attributes": {
-              "nix_file": "@@grpc_lean_protobuf+//:nixpkgs.nix",
+              "nix_file": "@@//nix:toolchain.nix",
               "nix_file_deps": [
-                "@@grpc_lean_protobuf+//:nixpkgs.json"
+                "@@//nix:default.nix",
+                "@@//nix:lean-overlay.nix",
+                "@@//nix:sources.json"
               ],
               "attr": "lean4_upstream_std"
             }
           }
         },
-        "recordedRepoMappingEntries": [
-          [
-            "",
-            "grpc_lean_protobuf",
-            "grpc_lean_protobuf+"
-          ]
-        ]
+        "recordedRepoMappingEntries": []
       }
     },
     "@@rules_nixpkgs_core+//extensions:package.bzl%nix_pkg": {

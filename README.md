@@ -3,7 +3,7 @@
 [![CI](https://github.com/pb64-lean/lean-acme-widgets/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/pb64-lean/lean-acme-widgets/actions/workflows/ci.yml) [![E2E](https://github.com/pb64-lean/lean-acme-widgets/actions/workflows/e2e.yml/badge.svg?branch=main)](https://github.com/pb64-lean/lean-acme-widgets/actions/workflows/e2e.yml) [![Assurance](https://github.com/pb64-lean/lean-acme-widgets/actions/workflows/assurance.yml/badge.svg?branch=main)](https://github.com/pb64-lean/lean-acme-widgets/actions/workflows/assurance.yml)
 
 Example software system for the pure-Lean service ecosystem: the **Acme
-Widgets** service, tying the sibling repositories together end to end —
+Widgets** service, tying the ecosystem repositories together end to end —
 
 - `rules_lean` — Bazel build rules for Lean 4
 - `grpc-lean` (`rules_lean_grpc`) — proto/gRPC codegen and the pure-Lean gRPC
@@ -15,7 +15,7 @@ Widgets** service, tying the sibling repositories together end to end —
   runtime schema attachment, and relational contract metadata
 - `pg-lean` — PostgreSQL wire/TLS transport beneath lean-pgx
 - `lentil` — compile-time dependency injection, environment-backed
-  configuration, and managed lifecycle, pinned to a public commit
+  configuration, and managed lifecycle
 
 The service enforces **authorization by construction** without putting
 authorization envelopes on the wire. RPCs use their ordinary request messages;
@@ -32,7 +32,8 @@ structure WidgetService.CreateWidgetPolicy
     (request : Valid.CreateWidgetRequest) : Prop where
   authz_create_self : principal.toBase.id = request.toBase.user_id
   authz_create_editor :
-    "editor" ∈ principal.toBase.roles ∨ "admin" ∈ principal.toBase.roles
+    Cel.containsBy (fun a b => a == b) "editor" (Cel.toList principal.toBase.roles) ∨
+    Cel.containsBy (fun a b => a == b) "admin" (Cel.toList principal.toBase.roles)
 
 structure WidgetService.CreateWidgetCall where
   private mk ::
@@ -91,21 +92,24 @@ an ordinal rank or silently expands role implications.
 
 ## Getting the source
 
-Check out these seven repositories side by side. `MODULE.bazel` supplies the
-root-owned Bzlmod overrides. Bazel fetches `http2-lean` and `lentil` from
-immutable public archives; the Lake/editor project pins the same Lentil commit.
+Only this repository needs to be checked out. `MODULE.bazel` pins every
+pb64-lean dependency (`rules_lean`, `grpc-lean`, `http2-lean`,
+`protovalidate-lean`, `tls13-lean`, `pg-lean`, `lean-pgx`, `lentil`) to an
+immutable commit of its private `pb64-lean/<name>-priv` repository, so Bazel
+needs git credentials that can read that organization. The archived public
+repositories are no longer used. `lean-pgx` main still targets Lean 4.31;
+`third_party/lean_pgx_lean_4_35.patch` adjusts the one proof that Lean 4.35
+rejects.
 
 ```sh
-for r in rules_lean grpc-lean protovalidate-lean tls13-lean pg-lean lean-pgx lean-acme-widgets; do
-  git clone "https://github.com/pb64-lean/$r"
-done
+git clone https://github.com/pb64-lean/lean-acme-widgets-priv.git lean-acme-widgets
 cd lean-acme-widgets
 bazel test //...
 ```
 
 Prerequisites: Bazel 8.5 (see `.bazelversion`; bazelisk recommended) and Nix
-— the Lean toolchain is nix-built from a pinned nixpkgs revision plus a Lean
-4.31 overlay. The end-to-end scripts additionally need Docker Compose,
+— the Lean 4.35.0 toolchain is nix-built from the pins under `nix/`
+(`nix/sources.json`). The end-to-end scripts additionally need Docker Compose,
 `grpcurl`, and `openssl`.
 
 ## Build & test
@@ -239,15 +243,17 @@ does not run DDL: deployment must apply `db/migrations/0001_schema.sql` before
 
 ## Toolchain
 
-Bazel builds with the shared Nix Lean 4.31.0 pinned at upstream commit
-`68218e876d2a38b1985b8590fff244a83c321783`. The root `//:lean_lsp` target
+Bazel builds with Lean 4.35.0, built by Nix from the source pins in
+`nix/sources.json`. The root `//:lean_lsp` target
 serves that toolchain and the application's compiled dependency closure,
 including generated protobuf, validation, and database modules. lean4ij
 discovers this target and launches `bazel run //:lean_lsp`.
 
 For editors using Lake, `lakefile.lean` provides a separate editor project
 model with the same Lean release. Install that release with
-`elan toolchain install leanprover/lean4:v4.31.0`.
+`elan toolchain install leanprover/lean4:v4.35.0`. Lake fetches the same
+private revisions as `MODULE.bazel` but cannot apply the lean-pgx patch, so
+`Pgx.Typed.Query` does not build under Lake until lean-pgx moves to Lean 4.35.
 
 While testing unpublished gRPC/HTTP2 changes, explicitly select the sibling
 HTTP2 checkout without changing release dependency metadata:
@@ -268,6 +274,6 @@ bazel cquery 'kind(rule, //...)' \
 ```
 
 The Lake project recompiles `AcmeDb`, `AcmeLean`, and `AcmeValid` from those
-generated sources into `.lake/build/lib/lean`, alongside the sibling Lake
+generated sources into `.lake/build/lib/lean`, alongside the pinned Lake
 dependencies. Re-run the target whenever the database schema, SQL queries,
 protos, or validation rules change, then restart the Lean language server.

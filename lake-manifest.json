@@ -1,7 +1,9 @@
-{"version": "1.2.0",
+{
+ "version": "1.2.0",
  "packagesDir": ".lake/packages",
- "packages":
- [{"url": "https://github.com/pb64-lean/lentil.git",
+ "packages": [
+  {
+   "url": "https://github.com/pb64-lean/lentil-priv.git",
    "type": "git",
    "subDir": null,
    "scope": "",
@@ -10,36 +12,58 @@
    "manifestFile": "lake-manifest.json",
    "inputRev": "5b3fe632ba17fde042890149dc1e674fb5f5731c",
    "inherited": false,
-   "configFile": "lakefile.lean"},
-  {"type": "path",
+   "configFile": "lakefile.lean"
+  },
+  {
+   "url": "https://github.com/pb64-lean/protovalidate-lean-priv.git",
+   "type": "git",
+   "subDir": null,
    "scope": "",
+   "rev": "1cb7b79bf7bb6e108ebe9d0708a41c42bd76ecbd",
    "name": "«protovalidate-lean»",
    "manifestFile": "lake-manifest.json",
+   "inputRev": "1cb7b79bf7bb6e108ebe9d0708a41c42bd76ecbd",
    "inherited": false,
-   "dir": "../protovalidate-lean",
-   "configFile": "lakefile.lean"},
-  {"type": "path",
+   "configFile": "lakefile.lean"
+  },
+  {
+   "url": "https://github.com/pb64-lean/grpc-lean-priv.git",
+   "type": "git",
+   "subDir": null,
    "scope": "",
+   "rev": "a5f56d6ad94a6736abd2f0ca3db73ab0f4132482",
    "name": "«rules-lean-grpc»",
    "manifestFile": "lake-manifest.json",
+   "inputRev": "a5f56d6ad94a6736abd2f0ca3db73ab0f4132482",
    "inherited": false,
-   "dir": "../grpc-lean",
-   "configFile": "lakefile.lean"},
-  {"type": "path",
+   "configFile": "lakefile.lean"
+  },
+  {
+   "url": "https://github.com/pb64-lean/lean-pgx-priv.git",
+   "type": "git",
+   "subDir": null,
    "scope": "",
+   "rev": "edb26ac00268f4a9485076485f939ee75481a168",
    "name": "«lean-pgx»",
    "manifestFile": "lake-manifest.json",
+   "inputRev": "edb26ac00268f4a9485076485f939ee75481a168",
    "inherited": false,
-   "dir": "../lean-pgx",
-   "configFile": "lakefile.lean"},
-  {"type": "path",
+   "configFile": "lakefile.lean"
+  },
+  {
+   "url": "https://github.com/pb64-lean/pg-lean-priv.git",
+   "type": "git",
+   "subDir": null,
    "scope": "",
+   "rev": "3432e18409cbd7935401ad99dacb840f94b4e3bc",
    "name": "«pg-lean»",
    "manifestFile": "lake-manifest.json",
+   "inputRev": "3432e18409cbd7935401ad99dacb840f94b4e3bc",
    "inherited": false,
-   "dir": "../pg-lean",
-   "configFile": "lakefile.lean"},
-  {"url": "https://github.com/pb64-lean/http2-lean.git",
+   "configFile": "lakefile.lean"
+  },
+  {
+   "url": "https://github.com/pb64-lean/http2-lean-priv.git",
    "type": "git",
    "subDir": null,
    "scope": "",
@@ -48,14 +72,22 @@
    "manifestFile": "lake-manifest.json",
    "inputRev": "6ab07dd24d35a2bcef1cdefadba4c2bd6dd640f7",
    "inherited": true,
-   "configFile": "lakefile.lean"},
-  {"type": "path",
+   "configFile": "lakefile.lean"
+  },
+  {
+   "url": "https://github.com/pb64-lean/tls13-lean-priv.git",
+   "type": "git",
+   "subDir": null,
    "scope": "",
+   "rev": "e03f7f58c0f5edd57643f04633da349ca9b759ee",
    "name": "«tls13-lean»",
    "manifestFile": "lake-manifest.json",
+   "inputRev": "e03f7f58c0f5edd57643f04633da349ca9b759ee",
    "inherited": true,
-   "dir": "../protovalidate-lean/../grpc-lean/../tls13-lean",
-   "configFile": "lakefile.lean"}],
+   "configFile": "lakefile.lean"
+  }
+ ],
  "name": "«lean-acme-widgets»",
  "lakeDir": ".lake",
- "fixedToolchain": false}
+ "fixedToolchain": false
+}

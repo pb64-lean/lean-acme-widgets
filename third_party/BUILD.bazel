@@ -1,0 +1,2 @@
+# Patches applied to pinned dependencies by MODULE.bazel.
+exports_files(["lean_pgx_lean_4_35.patch"])

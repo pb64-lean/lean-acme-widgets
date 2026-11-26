@@ -1,0 +1,15 @@
+diff --git a/lean/Pgx/Typed/Query.lean b/lean/Pgx/Typed/Query.lean
+index 654f2ad..8041d32 100644
+--- a/lean/Pgx/Typed/Query.lean
++++ b/lean/Pgx/Typed/Query.lean
+@@ -490,8 +490,8 @@ theorem finish_success {spec : QuerySpec db Params Row cardinality}
+         cases decoded : decodeRow spec plan catalog rows.columns values with
+         | error error => simp [decoded, Functor.map, Except.map] at finished
+         | ok value =>
+-          simp only [decoded, Functor.map, Except.map, Except.ok.injEq] at finished
+-          exact .inr ⟨values, value, shape, finished.symm, decodeRow_success decoded⟩
++          simp only [decoded, Functor.map, Except.map] at finished
++          exact .inr ⟨values, value, shape, (Except.ok.inj finished).symm, decodeRow_success decoded⟩
+       · contradiction
+   | many =>
+     have mapped : rows.rows.toList.mapM (decodeRowReference spec plan catalog rows.columns) =

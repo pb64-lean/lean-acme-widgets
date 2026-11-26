@@ -184,9 +184,13 @@ def main : IO Unit := do
   | .ok evidence =>
     let _ : authEditor7.toBase.id = createV.toBase.user_id :=
       evidence.proof.authz_create_self
+    -- The generated proposition states CEL's `in` through `Cel.containsBy`;
+    -- it is equivalent to ordinary array membership.
     let _ : "editor" ∈ authEditor7.toBase.roles ∨
-        "admin" ∈ authEditor7.toBase.roles :=
-      evidence.proof.authz_create_editor
+        "admin" ∈ authEditor7.toBase.roles := by
+      simpa [Cel.containsBy, Cel.toList, Cel.CollectionList.toList,
+        Array.any_eq_true', -Array.any_eq_true] using
+        evidence.proof.authz_create_editor
     pure ()
   expectPolicyStatus
     (Valid.WidgetService.CreateWidgetCheckPolicy authEditor8 createV)
