@@ -8,11 +8,10 @@ runtime), lean-pgx (checked PostgreSQL codegen), pg-lean (PostgreSQL client),
 tls13-lean (TLS 1.3), and lentil (dependency injection + environment
 configuration) — into one deployable service.
 
-This module is always the root of its own build. Every pb64-lean dependency
-is pinned to an immutable commit of its private repository (the archived public
-repositories are frozen), fetched with the local git credentials. Transitive
-overrides are ignored by Bzlmod when a module is not root, so this root
-re-declares every required override.
+This module is always the root of its own build. Each pb64-lean dependency is
+pinned to a public commit archive with SHA-256 integrity verification. Bzlmod
+uses only overrides declared by the root module, so the root declares all
+required overrides.
 """
 
 module(
@@ -23,86 +22,88 @@ module(
 
 # ── base Lean build rules ───────────────────────────────────────────────────
 bazel_dep(name = "rules_lean", version = "0.1.0")
-git_override(
+archive_override(
     module_name = "rules_lean",
-    commit = "5843c89c6b7c66f363bc91ead3eff03a7c214915",
-    remote = "https://github.com/pb64-lean/rules_lean-priv.git",
+    integrity = "sha256-aWkbWWh5F12JWogs5HSCC0Catl7gcH3ffzSDAX4Q3mg=",
+    strip_prefix = "rules_lean-8747b217e8a5b1f161cded119b3c337eab5c3527",
+    urls = ["https://github.com/pb64-lean/rules_lean/archive/8747b217e8a5b1f161cded119b3c337eab5c3527.tar.gz"],
 )
 
 # ── dependency injection + environment configuration ────────────────────────
 bazel_dep(name = "lentil", version = "0.1.0")
-git_override(
+archive_override(
     module_name = "lentil",
-    commit = "5b3fe632ba17fde042890149dc1e674fb5f5731c",
-    remote = "https://github.com/pb64-lean/lentil-priv.git",
+    integrity = "sha256-lgaK6uRWDdEl+pDRmV92dBeAJD/0mYDbaqT/5lY7dgA=",
+    strip_prefix = "lentil-5b3fe632ba17fde042890149dc1e674fb5f5731c",
+    urls = ["https://github.com/pb64-lean/lentil/archive/5b3fe632ba17fde042890149dc1e674fb5f5731c.tar.gz"],
 )
 
 # ── proto/gRPC codegen rules and pure-Lean gRPC runtime ─────────────────────
-# rules_lean_grpc, the protobuf runtime, and its binary codec are three modules
-# of one repository.
-GRPC_LEAN_REMOTE = "https://github.com/pb64-lean/grpc-lean-priv.git"
+# rules_lean_grpc, the protobuf runtime, and its binary codec share one archive.
+GRPC_LEAN_URLS = ["https://github.com/pb64-lean/grpc-lean/archive/f51c7e616d4f283749a19131b3a87168fa4e4ff4.tar.gz"]
 
-GRPC_LEAN_COMMIT = "a463ba3ade9e0c4529fee19e59219176424243c9"
+GRPC_LEAN_INTEGRITY = "sha256-oSk2zXdeItlagEhtyR8tl6HKbQjH27w/DHzix27D82A="
 
-bazel_dep(name = "rules_lean_grpc", version = "0.1.0")
-git_override(
+GRPC_LEAN_STRIP_PREFIX = "grpc-lean-f51c7e616d4f283749a19131b3a87168fa4e4ff4"
+
+bazel_dep(name = "rules_lean_grpc", version = "0.2.0")
+archive_override(
     module_name = "rules_lean_grpc",
-    commit = GRPC_LEAN_COMMIT,
-    remote = GRPC_LEAN_REMOTE,
+    integrity = GRPC_LEAN_INTEGRITY,
+    strip_prefix = GRPC_LEAN_STRIP_PREFIX,
+    urls = GRPC_LEAN_URLS,
 )
 
-# grpc-lean's generic RFC foundation. The root repeats the immutable commit
-# override because Bzlmod intentionally ignores dependency-owned overrides.
-bazel_dep(name = "http2-lean", version = "0.1.0", repo_name = "http2_lean")
-git_override(
-    module_name = "http2-lean",
-    commit = "6ab07dd24d35a2bcef1cdefadba4c2bd6dd640f7",
-    remote = "https://github.com/pb64-lean/http2-lean-priv.git",
-)
-
-bazel_dep(name = "grpc_lean_protobuf", version = "0.1.0")
-git_override(
+bazel_dep(name = "grpc_lean_protobuf", version = "0.2.0")
+archive_override(
     module_name = "grpc_lean_protobuf",
-    commit = GRPC_LEAN_COMMIT,
-    remote = GRPC_LEAN_REMOTE,
-    strip_prefix = "third_party/Lean-zh/protobuf",
+    integrity = GRPC_LEAN_INTEGRITY,
+    strip_prefix = GRPC_LEAN_STRIP_PREFIX + "/third_party/Lean-zh/protobuf",
+    urls = GRPC_LEAN_URLS,
 )
 
-bazel_dep(name = "grpc_lean_protobuf_binary", version = "0.1.0")
-git_override(
+bazel_dep(name = "grpc_lean_protobuf_binary", version = "0.2.0")
+archive_override(
     module_name = "grpc_lean_protobuf_binary",
-    commit = GRPC_LEAN_COMMIT,
-    remote = GRPC_LEAN_REMOTE,
-    strip_prefix = "third_party/Lean-zh/binary",
+    integrity = GRPC_LEAN_INTEGRITY,
+    strip_prefix = GRPC_LEAN_STRIP_PREFIX + "/third_party/Lean-zh/binary",
+    urls = GRPC_LEAN_URLS,
+)
+
+# HTTP/2, HPACK, and transport foundations for grpc-lean.
+bazel_dep(name = "http2-lean", version = "0.1.0", repo_name = "http2_lean")
+archive_override(
+    module_name = "http2-lean",
+    integrity = "sha256-GhJ4sgNpK6ny0QvhjfmcUx0nlb6uVogY8wJYkJp91Ng=",
+    strip_prefix = "http2-lean-6ab07dd24d35a2bcef1cdefadba4c2bd6dd640f7",
+    urls = ["https://github.com/pb64-lean/http2-lean/archive/6ab07dd24d35a2bcef1cdefadba4c2bd6dd640f7.tar.gz"],
 )
 
 # ── protovalidate: CEL annotations → Lean refinement types ──────────────────
 bazel_dep(name = "protovalidate_lean", version = "0.1.0")
-git_override(
+archive_override(
     module_name = "protovalidate_lean",
-    commit = "7301340794ec09636b14285d906f3a199e783176",
-    remote = "https://github.com/pb64-lean/protovalidate-lean-priv.git",
+    integrity = "sha256-7uEjkVmnKAF/aeC9yHYO4yNKAkxVR67LpMUCp+dRaO0=",
+    strip_prefix = "protovalidate-lean-aa843da83d3202b16ddc33b76fe968fd688b3db9",
+    urls = ["https://github.com/pb64-lean/protovalidate-lean/archive/aa843da83d3202b16ddc33b76fe968fd688b3db9.tar.gz"],
 )
 
 # ── PostgreSQL client ───────────────────────────────────────────────────────
 bazel_dep(name = "pg-lean", version = "0.1.0", repo_name = "pg_lean")
-git_override(
+archive_override(
     module_name = "pg-lean",
-    commit = "c9a93b139325753638e23773c9c767998d07a472",
-    remote = "https://github.com/pb64-lean/pg-lean-priv.git",
+    integrity = "sha256-XpJZOqOTuwBLCKAs7MmpDnsRzTZp3f39kwfR4iJ+VbA=",
+    strip_prefix = "pg-lean-201edce53ed1fc5c912a219cc187fdb21a5b1d85",
+    urls = ["https://github.com/pb64-lean/pg-lean/archive/201edce53ed1fc5c912a219cc187fdb21a5b1d85.tar.gz"],
 )
 
 # Checked PostgreSQL schema/query generation.
 bazel_dep(name = "lean-pgx", version = "0.1.0")
-# lean-pgx main still targets Lean 4.31. One proof in Pgx.Typed.Query needs an
-# explicit constructor injection under Lean 4.35; the patch can be dropped once
-# lean-pgx itself moves to 4.35.
-git_override(
+archive_override(
     module_name = "lean-pgx",
-    commit = "edb26ac00268f4a9485076485f939ee75481a168",
-    patch_strip = 1,
-    patches = ["//third_party:lean_pgx_lean_4_35.patch"],
-    remote = "https://github.com/pb64-lean/lean-pgx-priv.git",
+    integrity = "sha256-yvjQXkTTJ9p0z3MQVb5le2w2h/S5vzDHkA/2vFewo+M=",
+    strip_prefix = "lean-pgx-f9187dbc7c0a3c7f775325b57a007c1d0ef7a790",
+    urls = ["https://github.com/pb64-lean/lean-pgx/archive/f9187dbc7c0a3c7f775325b57a007c1d0ef7a790.tar.gz"],
 )
 
 # lean-pgx's generator macros refer to these execution-time tools from the
@@ -190,10 +191,11 @@ use_repo(
 
 # ── TLS 1.3 (used by pg-lean; also directly available) ──────────────────────
 bazel_dep(name = "tls13-lean", version = "0.1.0", repo_name = "tls13_lean")
-git_override(
+archive_override(
     module_name = "tls13-lean",
-    commit = "8c434ee6d7915489a522667aa6f409e39cd38f61",
-    remote = "https://github.com/pb64-lean/tls13-lean-priv.git",
+    integrity = "sha256-EQVkrho0BefZq1mJ2cajwfmXteKNPfBMoJwLa1wQO+0=",
+    strip_prefix = "tls13-lean-8cf6e56b95b6804feed0d2c453c093ee623ec895",
+    urls = ["https://github.com/pb64-lean/tls13-lean/archive/8cf6e56b95b6804feed0d2c453c093ee623ec895.tar.gz"],
 )
 
 # ── proto ecosystem (shared with the codegen modules) ───────────────────────

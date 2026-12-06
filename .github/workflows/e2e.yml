@@ -5,8 +5,6 @@ name: e2e
 # state, so they run strictly serially in ONE job; the single
 # lean-integration runner per machine serializes whole runs.
 # NEVER add pull_request here: these jobs run on self-hosted runners.
-# Every pb64-lean dependency is fetched from a private repository with the
-# PB64_READ_TOKEN secret, which must be able to read them.
 
 on:
   push:
@@ -24,12 +22,11 @@ permissions:
 
 jobs:
   e2e:
-    uses: ./.github/workflows/integration.yml
+    uses: pb64-lean/.github/.github/workflows/integration.yml@main
     with:
       timeout_minutes: 90
       run: |
+        export COMPOSE_PROJECT_NAME=lean-acme-widgets
         scripts/acme-e2e.sh
         scripts/acme-e2e.sh tls
         scripts/acme-grpc-tls.sh
-    secrets:
-      PB64_READ_TOKEN: ${{ secrets.PB64_READ_TOKEN }}

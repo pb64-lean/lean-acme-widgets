@@ -92,18 +92,13 @@ an ordinal rank or silently expands role implications.
 
 ## Getting the source
 
-Only this repository needs to be checked out. `MODULE.bazel` pins every
-pb64-lean dependency (`rules_lean`, `grpc-lean`, `http2-lean`,
-`protovalidate-lean`, `tls13-lean`, `pg-lean`, `lean-pgx`, `lentil`) to an
-immutable commit of its private `pb64-lean/<name>-priv` repository, so Bazel
-needs git credentials that can read that organization. The archived public
-repositories are no longer used: the Lean toolchain under `nix/` pins nixpkgs,
-Lean, and leantar by hash and reads no pb64-lean repository. `lean-pgx` main still targets Lean 4.31;
-`third_party/lean_pgx_lean_4_35.patch` adjusts the one proof that Lean 4.35
-rejects.
+Clone this repository to build with Bazel or Lake. `MODULE.bazel` pins each
+pb64-lean dependency to a public GitHub commit archive with SHA-256 integrity
+verification. Lake fetches pinned commits from the same public repositories.
+Both builds use Lean 4.35.0.
 
 ```sh
-git clone https://github.com/pb64-lean/lean-acme-widgets-priv.git lean-acme-widgets
+git clone https://github.com/pb64-lean/lean-acme-widgets.git
 cd lean-acme-widgets
 bazel test //...
 ```
@@ -133,12 +128,12 @@ For co-development with explicit Bazel module overrides, first build
 The same switch applies to `acme-grpc-tls.sh` after explicitly building
 `//Integration:grpc_tls_test`.
 
-`acme_server` composes its process with
-[lentil](https://github.com/pb64-lean/lentil-priv): `@[lentil_config "ACME_"]`
-derives one `AcmeConfig` from the `ACME_` environment prefix, `@[lentil]`
-recipes autowire the postgres connection, repository, bearer-token table,
-request authenticator, proof-carrying WidgetService, gRPC registry, and
-terminal server instance. `@[lentil_managed]` owns signal waiters, PostgreSQL,
+`acme_server` composes its process with [lentil](https://github.com/pb64-lean/lentil).
+`@[lentil_config "ACME_"]` derives one `AcmeConfig` from the `ACME_`
+environment prefix. `@[lentil]` recipes autowire the postgres connection,
+repository, bearer-token table, request authenticator, proof-carrying
+WidgetService, gRPC registry, and terminal server instance.
+`@[lentil_managed]` owns signal waiters, PostgreSQL,
 health, and the listener; `make_managed_context AcmeContext` checks that graph
 and generates rollback-safe startup. Failed startup closes earlier resources,
 and shutdown quiesces all resources, joins outstanding work, then releases
@@ -250,31 +245,40 @@ serves that toolchain and the application's compiled dependency closure,
 including generated protobuf, validation, and database modules. lean4ij
 discovers this target and launches `bazel run //:lean_lsp`.
 
-For editors using Lake, `lakefile.lean` provides a separate editor project
-model with the same Lean release. Install that release with
-`elan toolchain install leanprover/lean4:v4.35.0`. Lake fetches the same
-private revisions as `MODULE.bazel` but cannot apply the lean-pgx patch, so
-`Pgx.Typed.Query` does not build under Lake until lean-pgx moves to Lean 4.35.
+### Lake builds and editors
 
-While testing unpublished gRPC/HTTP2 changes, explicitly select the sibling
-HTTP2 checkout without changing release dependency metadata:
-`bazel test //... --override_module=http2-lean=../http2-lean`, or
-`lake --packages=Integration/lake-workspace.json build Acme` for the editor graph.
-
-For Lake-based editors, refresh the Bazel-generated Lean sources before
-starting or restarting the language server:
+Start a shell with the repository's pinned Lean 4.35.0 toolchain.
 
 ```sh
-set -o pipefail
-bazel cquery 'kind(rule, //...)' \
-  --output=starlark \
-  --starlark:expr='str(target.label) if [key for key in providers(target) if key.endswith("//lean:providers.bzl%LeanGeneratedSourceInfo")] else ""' |
-  sed '/^$/d' |
-  sort -u |
-  xargs -r bazel build --output_groups=lean_srcs
+nix shell --impure --expr '(import ./nix {}).lean4_upstream_std'
 ```
 
-The Lake project recompiles `AcmeDb`, `AcmeLean`, and `AcmeValid` from those
-generated sources into `.lake/build/lib/lean`, alongside the pinned Lake
-dependencies. Re-run the target whenever the database schema, SQL queries,
-protos, or validation rules change, then restart the Lean language server.
+Fetch the pinned Lake dependencies and generate the Lean sources with Bazel.
+Lake reads `AcmeDb`, `AcmeLean`, `AcmeValid`, and the gRPC health and reflection
+descriptors from this project's `bazel-bin`. The protovalidate-lean package
+expects the generated `Pb64Authz` and `Pb64AuthzValid` modules in its own
+`bazel-bin`. The symlink gives it access to those Bazel outputs.
+
+```sh
+lake env true
+bazel build --lockfile_mode=error --remote_download_outputs=all \
+  --output_groups=lean_srcs \
+  //db:acme_db_gen //proto:acme_lean_gen //proto:acme_valid_gen \
+  @protovalidate_lean//proto/pb64/authz/v1:annotations_lean_gen \
+  @protovalidate_lean//proto/pb64/authz/v1:principal_lean_gen \
+  @protovalidate_lean//proto/pb64/authz/v1:principal_valid_gen \
+  @rules_lean_grpc//:grpc_health_descriptor_generated_gen \
+  @rules_lean_grpc//:grpc_reflection_v1_descriptor_generated_gen
+ln -sfn ../../../bazel-bin/external/protovalidate_lean+ \
+  .lake/packages/protovalidate-lean/bazel-bin
+lake build Acme AcmeLeanGenerated AcmeValidGenerated AcmeDbGenerated \
+  +Acme.Service +Acme.Main
+```
+
+Repeat the Bazel generation and Lake build when the schema, queries, protos,
+or validation rules change, or when a later Bazel invocation evicts generated
+files from `bazel-bin`. Restart the Lean language server after rebuilding.
+
+To try unpublished changes in a sibling HTTP/2 checkout, use
+`bazel test //... --override_module=http2-lean=../http2-lean` or
+`lake --packages=Integration/lake-workspace.json build Acme`.
