@@ -9,6 +9,7 @@ Widgets** service, tying the ecosystem repositories together end to end —
 - `grpc-lean` (`rules_lean_grpc`) — proto/gRPC codegen and the pure-Lean gRPC
   semantic runtime
 - `http2-lean` — the published HTTP/2, HPACK, h2c, and TLS transport foundation
+- `tls13-lean` — TLS 1.3 for the gRPC and PostgreSQL transports
 - `protovalidate-lean` — buf.validate CEL annotations compiled to Lean
   **refinement types**
 - `lean-pgx` — DDL/query analysis, generated checked records and runners,
@@ -103,9 +104,9 @@ cd lean-acme-widgets
 bazel test //...
 ```
 
-Prerequisites: Bazel 8.5 (see `.bazelversion`; bazelisk recommended) and Nix
-— the Lean 4.35.0 toolchain is nix-built from the pins under `nix/`
-(`nix/sources.json`). The end-to-end scripts additionally need Docker Compose,
+Install Nix and Bazel 8.5 (Bazelisk can select the version from
+`.bazelversion`). Bazel uses the Lean 4.35.0 toolchain from the pinned
+`rules_lean` archive. The end-to-end scripts additionally need Docker Compose,
 `grpcurl`, and `openssl`.
 
 ## Build & test
@@ -239,18 +240,19 @@ does not run DDL: deployment must apply `db/migrations/0001_schema.sql` before
 
 ## Toolchain
 
-Bazel builds with Lean 4.35.0, built by Nix from the source pins in
-`nix/sources.json`. The root `//:lean_lsp` target
+Bazel builds Lean 4.35.0 through `@rules_lean//nix:toolchain.nix` using
+the source pins in `@rules_lean//nix:sources.json`. The root `//:lean_lsp` target
 serves that toolchain and the application's compiled dependency closure,
 including generated protobuf, validation, and database modules. lean4ij
 discovers this target and launches `bazel run //:lean_lsp`.
 
 ### Lake builds and editors
 
-Start a shell with the repository's pinned Lean 4.35.0 toolchain.
+For Lake, start a Nix shell with the same Lean 4.35.0 toolchain as Bazel.
 
 ```sh
-nix shell --impure --expr '(import ./nix {}).lean4_upstream_std'
+bazel fetch @rules_lean//nix:toolchain.nix
+nix shell --impure --file "$(bazel info output_base)/external/rules_lean+/nix/toolchain.nix" lean4_upstream_std
 ```
 
 Fetch the pinned Lake dependencies and generate the Lean sources with Bazel.

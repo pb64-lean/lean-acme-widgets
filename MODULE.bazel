@@ -24,27 +24,27 @@ module(
 bazel_dep(name = "rules_lean", version = "0.1.0")
 archive_override(
     module_name = "rules_lean",
-    integrity = "sha256-aWkbWWh5F12JWogs5HSCC0Catl7gcH3ffzSDAX4Q3mg=",
-    strip_prefix = "rules_lean-8747b217e8a5b1f161cded119b3c337eab5c3527",
-    urls = ["https://github.com/pb64-lean/rules_lean/archive/8747b217e8a5b1f161cded119b3c337eab5c3527.tar.gz"],
+    integrity = "sha256-+mvsMahwFY5/WcxE89Gqskio6HCFi1XSWEZonNSISpo=",
+    strip_prefix = "rules_lean-9803f8057d142ca3d652a8ba30f91cc260d05acc",
+    urls = ["https://github.com/pb64-lean/rules_lean/archive/9803f8057d142ca3d652a8ba30f91cc260d05acc.tar.gz"],
 )
 
 # ── dependency injection + environment configuration ────────────────────────
 bazel_dep(name = "lentil", version = "0.1.0")
 archive_override(
     module_name = "lentil",
-    integrity = "sha256-lgaK6uRWDdEl+pDRmV92dBeAJD/0mYDbaqT/5lY7dgA=",
-    strip_prefix = "lentil-5b3fe632ba17fde042890149dc1e674fb5f5731c",
-    urls = ["https://github.com/pb64-lean/lentil/archive/5b3fe632ba17fde042890149dc1e674fb5f5731c.tar.gz"],
+    integrity = "sha256-2dkwj7TiO8VA3tZ7AbGLb42RHwAymXJR0l2lvZC/37M=",
+    strip_prefix = "lentil-5f6e4f2c135d97d6b143087d04d985fdfa3e96a9",
+    urls = ["https://github.com/pb64-lean/lentil/archive/5f6e4f2c135d97d6b143087d04d985fdfa3e96a9.tar.gz"],
 )
 
 # ── proto/gRPC codegen rules and pure-Lean gRPC runtime ─────────────────────
 # rules_lean_grpc, the protobuf runtime, and its binary codec share one archive.
-GRPC_LEAN_URLS = ["https://github.com/pb64-lean/grpc-lean/archive/f51c7e616d4f283749a19131b3a87168fa4e4ff4.tar.gz"]
+GRPC_LEAN_URLS = ["https://github.com/pb64-lean/grpc-lean/archive/b1389a965a82338afa5ac8d5501de11e510acdc8.tar.gz"]
 
-GRPC_LEAN_INTEGRITY = "sha256-oSk2zXdeItlagEhtyR8tl6HKbQjH27w/DHzix27D82A="
+GRPC_LEAN_INTEGRITY = "sha256-nGIT1r8OnclqzSu9a5Yn0+g43SE1JQ/U6DQWd7bV1gk="
 
-GRPC_LEAN_STRIP_PREFIX = "grpc-lean-f51c7e616d4f283749a19131b3a87168fa4e4ff4"
+GRPC_LEAN_STRIP_PREFIX = "grpc-lean-b1389a965a82338afa5ac8d5501de11e510acdc8"
 
 bazel_dep(name = "rules_lean_grpc", version = "0.2.0")
 archive_override(
@@ -74,36 +74,36 @@ archive_override(
 bazel_dep(name = "http2-lean", version = "0.1.0", repo_name = "http2_lean")
 archive_override(
     module_name = "http2-lean",
-    integrity = "sha256-GhJ4sgNpK6ny0QvhjfmcUx0nlb6uVogY8wJYkJp91Ng=",
-    strip_prefix = "http2-lean-6ab07dd24d35a2bcef1cdefadba4c2bd6dd640f7",
-    urls = ["https://github.com/pb64-lean/http2-lean/archive/6ab07dd24d35a2bcef1cdefadba4c2bd6dd640f7.tar.gz"],
+    integrity = "sha256-Sh8jZRaxo6kEaW9sDrPeB/BxSk0BVpQByHqXVdgLb7M=",
+    strip_prefix = "http2-lean-831cb714aaf404790294807831a8224f12087daf",
+    urls = ["https://github.com/pb64-lean/http2-lean/archive/831cb714aaf404790294807831a8224f12087daf.tar.gz"],
 )
 
 # ── protovalidate: CEL annotations → Lean refinement types ──────────────────
 bazel_dep(name = "protovalidate_lean", version = "0.1.0")
 archive_override(
     module_name = "protovalidate_lean",
-    integrity = "sha256-7uEjkVmnKAF/aeC9yHYO4yNKAkxVR67LpMUCp+dRaO0=",
-    strip_prefix = "protovalidate-lean-aa843da83d3202b16ddc33b76fe968fd688b3db9",
-    urls = ["https://github.com/pb64-lean/protovalidate-lean/archive/aa843da83d3202b16ddc33b76fe968fd688b3db9.tar.gz"],
+    integrity = "sha256-IteJoceoCHaGRwrQ230OR4kgMumVfrEIjBuMaVJR7d8=",
+    strip_prefix = "protovalidate-lean-dbd9b53b4d15f8e2f693ca09aeb0fd3baa15f2fd",
+    urls = ["https://github.com/pb64-lean/protovalidate-lean/archive/dbd9b53b4d15f8e2f693ca09aeb0fd3baa15f2fd.tar.gz"],
 )
 
 # ── PostgreSQL client ───────────────────────────────────────────────────────
 bazel_dep(name = "pg-lean", version = "0.1.0", repo_name = "pg_lean")
 archive_override(
     module_name = "pg-lean",
-    integrity = "sha256-XpJZOqOTuwBLCKAs7MmpDnsRzTZp3f39kwfR4iJ+VbA=",
-    strip_prefix = "pg-lean-201edce53ed1fc5c912a219cc187fdb21a5b1d85",
-    urls = ["https://github.com/pb64-lean/pg-lean/archive/201edce53ed1fc5c912a219cc187fdb21a5b1d85.tar.gz"],
+    integrity = "sha256-uOY7sHbKe6GWVsdbv2OGQp9rS2BTvQaW3qzsBxBW1kc=",
+    strip_prefix = "pg-lean-1fb600232f358251f1261ea315fbcbb9db533086",
+    urls = ["https://github.com/pb64-lean/pg-lean/archive/1fb600232f358251f1261ea315fbcbb9db533086.tar.gz"],
 )
 
 # Checked PostgreSQL schema/query generation.
 bazel_dep(name = "lean-pgx", version = "0.1.0")
 archive_override(
     module_name = "lean-pgx",
-    integrity = "sha256-yvjQXkTTJ9p0z3MQVb5le2w2h/S5vzDHkA/2vFewo+M=",
-    strip_prefix = "lean-pgx-f9187dbc7c0a3c7f775325b57a007c1d0ef7a790",
-    urls = ["https://github.com/pb64-lean/lean-pgx/archive/f9187dbc7c0a3c7f775325b57a007c1d0ef7a790.tar.gz"],
+    integrity = "sha256-0p2uph0Fxnobm5Oo2ZwuOuqrZdCjcneLqKJHNm2IEBE=",
+    strip_prefix = "lean-pgx-b93776321a6b5c21e8201f9aace786601cf54f48",
+    urls = ["https://github.com/pb64-lean/lean-pgx/archive/b93776321a6b5c21e8201f9aace786601cf54f48.tar.gz"],
 )
 
 # lean-pgx's generator macros refer to these execution-time tools from the
@@ -193,9 +193,9 @@ use_repo(
 bazel_dep(name = "tls13-lean", version = "0.1.0", repo_name = "tls13_lean")
 archive_override(
     module_name = "tls13-lean",
-    integrity = "sha256-EQVkrho0BefZq1mJ2cajwfmXteKNPfBMoJwLa1wQO+0=",
-    strip_prefix = "tls13-lean-8cf6e56b95b6804feed0d2c453c093ee623ec895",
-    urls = ["https://github.com/pb64-lean/tls13-lean/archive/8cf6e56b95b6804feed0d2c453c093ee623ec895.tar.gz"],
+    integrity = "sha256-nDcnQ6pBtxPVM3OBnR0D76YA1uIoQozdz+IuwItGXzk=",
+    strip_prefix = "tls13-lean-0afdbe38f53e5ad3c8906aaf59eb9ff47e1337c0",
+    urls = ["https://github.com/pb64-lean/tls13-lean/archive/0afdbe38f53e5ad3c8906aaf59eb9ff47e1337c0.tar.gz"],
 )
 
 # ── proto ecosystem (shared with the codegen modules) ───────────────────────
@@ -220,18 +220,17 @@ pip.parse(
 use_repo(pip, "acme_pip")
 
 # ── Lean toolchain (dev-only: not forced on consumers) ──────────────────────
-# Lean 4.35.0 compiler and standard library, built by Nix from the pin under
-# //nix.
+# rules_lean pins the Lean 4.35.0 compiler and standard library.
 lean = use_extension("@rules_lean//lean:extensions.bzl", "lean", dev_dependency = True)
 lean.nix_toolchain(
     name = "lean4",
     attr = "lean4_upstream_std",
-    nix_file = "//nix:toolchain.nix",
-    nix_file_deps = ["//nix:default.nix", "//nix:lean-overlay.nix", "//nix:sources.json"],
+    nix_file = "@rules_lean//nix:toolchain.nix",
+    nix_file_deps = [
+        "@rules_lean//nix:default.nix",
+        "@rules_lean//nix:lean-overlay.nix",
+        "@rules_lean//nix:sources.json",
+    ],
 )
 use_repo(lean, "lean4_toolchain")
-
-register_toolchains(
-    "@lean4_toolchain//:all",
-    dev_dependency = True,
-)
+register_toolchains("@lean4_toolchain//:all", dev_dependency = True)
